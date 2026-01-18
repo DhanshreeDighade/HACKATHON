@@ -1,44 +1,277 @@
+
+
+
+# print("🔥 THIS APP.PY IS RUNNING 🔥")
+
+# # from flask import Flask, render_template, request
+# # import requests
+
+# # app = Flask(__name__)
+# # app.secret_key = "supersecretkey"
+# from flask import Flask, render_template, request, session, redirect, jsonify
+# from ollama_ai import ask_ollama
+# from ollama_ai import (
+#     generate_questions,
+#     evaluate_answer,
+#     recommend_training_path
+# )
+
+# app = Flask(__name__)
+# app.secret_key = "supersecretkey"   # 🔐 REQUIREDfrom flask import Flask, render_template, request, session, redirect, jsonify
+# from ollama_ai import (
+#     generate_questions,
+#     evaluate_answer,
+#     recommend_training_path
+# )
+
+# app = Flask(__name__)
+# app.secret_key = "supersecretkey"   # 🔐 REQUIRED
+# from flask import session
+
+
+# from flask import Flask, render_template, request, jsonify
+# from ai_engine import chat_with_ai
+# # from ollama_ai import generate_skill_based_question
+# from mock_interview import get_mock_questions, evaluate_answers
+# # from ollama_ai import generate_question, evaluate_answer
+
+# from industry_data import(
+
+
+# analyze_student,
+# generate_interview_question,
+# evaluate_interview,
+# recommend_training_path
+
+# )
+# app = Flask(__name__)
+# app.secret_key = "ai_interview_secret"
+# # ---------------- TEST ROUTE ----------------
+# @app.route("/test")
+# def test():
+#     return "Flask is working perfectly"
+
+
+# # ---------------- HOME ----------------
+# @app.route("/")
+# def index():
+#     return render_template("index.html")
+
+# # ✅ YAHI PE DAALNA HAI (dashboard route)
+# @app.route("/dashboard")
+# def dashboard():
+#     return render_template("dashboard.html")
+
+
+# # ---------------- STUDENT REGISTRATION ----------------
+# @app.route("/student", methods=["GET", "POST"])
+# def student():
+#     if request.method == "POST":
+#         name = request.form.get("name")
+#         year = request.form.get("year")
+#         skills = request.form.get("skills")
+#         interest = request.form.get("interest")
+
+#         try:
+#             cgpa = float(request.form.get("cgpa", 0))
+#         except ValueError:
+#             cgpa = 0.0
+
+#         ai_result = analyze_student(year, skills, interest, cgpa)
+
+#         if year in ["1st", "2nd", "3rd"]:
+#             return render_template(
+#                 "training.html",
+#                 name=name,
+#                 year=year,
+#                 interest=interest,
+#                 ai_result=ai_result
+#             )
+#         else:
+#             return render_template(
+#                 "placement.html",
+#                 name=name,
+#                 year=year,
+#                 interest=interest,
+#                 ai_result=ai_result
+#             )
+
+#     return render_template("student.html")
+
+
+# # ---------------- AI CHAT ----------------
+# @app.route("/ai-chat", methods=["POST"])
+# def ai_chat():
+#     msg = request.form.get("message")
+
+#     if not msg:
+#         return jsonify({"reply": "Please ask a question."})
+
+#     reply = chat_with_ai(msg)
+#     return jsonify({"reply": reply})
+
+
+
+# @app.route("/ai-interview")
+# def ai_interview():
+
+#     skills = session.get("skills")
+#     interest = session.get("interest")
+
+#     if not skills or not interest:
+#         return "Skills & Interest missing"
+
+#     # First time only
+#     if "questions" not in session:
+#         session["questions"] = generate_questions(skills, interest)
+#         session["current_q"] = 0
+#         session["score"] = 0
+
+#     q_no = session["current_q"]
+#     question = session["questions"][q_no]
+
+#     return render_template(
+#         "ai_interview.html",
+#         question=question,
+#         q_no=q_no + 1,
+#         total=2
+#     )
+
+
+# @app.route("/submit-interview", methods=["POST"])
+# def submit_interview():
+
+#     answer = request.form.get("answer")
+#     q_no = session["current_q"]
+#     question = session["questions"][q_no]
+
+#     evaluation = evaluate_answer(question, answer)
+
+#     score = 0
+#     if "Score:" in evaluation:
+#         try:
+#             score = int(evaluation.split("Score:")[1].split("/")[0].strip())
+#         except:
+#             score = 0
+
+#     session["score"] += score
+#     session["current_q"] += 1
+
+#     # Interview finished
+#     if session["current_q"] >= 2:
+#         final_score = session["score"]
+#         session.clear()
+#         return render_template(
+#             "interview_result.html",
+#             final_score=final_score,
+#             evaluation=evaluation
+#         )
+
+#     return redirect("/ai-interview")
+
+
+
+
+
+# @app.route("/training-path", methods=["GET", "POST"])
+# def training_path():
+
+#     if request.method == "POST":
+#         skills = request.form.get("skills")
+#         interest = request.form.get("interest")
+
+#     else:  # GET request (browser direct open)
+#         skills = request.args.get("skills")
+#         interest = request.args.get("interest")
+
+#     if not skills:
+#         skills = "Android Development"
+#     if not interest:
+#         interest = "Mobile App Development"
+
+#     ai_result = recommend_training_path(skills, interest)
+
+#     return render_template(
+#         "training_path.html",
+#         skills=skills,
+#         interest=interest,
+#         ai_result=ai_result
+#     )
+
+
+
+# @app.route("/start-interview")
+# def start_interview():
+#     reply =ask_ollama(
+#         "You are an interviewer. Ask first technical interview question based on programming skills."
+#     )
+#     return {"question": reply}
+
+
+# @app.route("/ask-ai", methods=["POST"])
+# def ask_ai():
+#     data = request.json
+#     reply = ask_ollama(data["message"])
+#     return {"reply": reply}
+
+
+# # ---------------- RUN ----------------
+# if __name__ == "__main__":
+#     app.run(debug=True)
+
+    
+
 print("🔥 THIS APP.PY IS RUNNING 🔥")
 
-
-from flask import session
-
-
-from flask import Flask, render_template, request, jsonify
-from ai_engine import chat_with_ai
-# from ollama_ai import generate_skill_based_question
-from mock_interview import get_mock_questions, evaluate_answers
-from ollama_ai import generate_question, evaluate_answer
-
-from industry_data import(
-
-
-analyze_student,
-generate_interview_question,
-evaluate_interview,
-recommend_training_path
-
+from flask import (
+    Flask,
+    render_template,
+    request,
+    session,
+    redirect,
+    jsonify
 )
+from ollama_ai import ask_ollama
+
+# ================= AI IMPORTS =================
+# from ollama_ai import (
+#     ask_ollama,
+#     generate_questions,
+#     evaluate_answer,
+#     recommend_training_path
+# )
+
+# from ai_engine import chat_with_ai
+from ai_engine import (
+    chat_with_ai,
+    generate_questions,
+    evaluate_answer,
+    recommend_training_path
+)
+
+
+from industry_data import analyze_student
+
+# ================= APP CONFIG =================
 app = Flask(__name__)
-app.secret_key = "ai_interview_secret"
-# ---------------- TEST ROUTE ----------------
+app.secret_key = "supersecretkey"   # REQUIRED for session
+
+# ================= TEST =================
 @app.route("/test")
 def test():
     return "Flask is working perfectly"
 
-
-# ---------------- HOME ----------------
+# ================= HOME =================
 @app.route("/")
 def index():
     return render_template("index.html")
 
-# ✅ YAHI PE DAALNA HAI (dashboard route)
+# ================= DASHBOARD =================
 @app.route("/dashboard")
 def dashboard():
     return render_template("dashboard.html")
 
-
-# ---------------- STUDENT REGISTRATION ----------------
+# ================= STUDENT FORM =================
 @app.route("/student", methods=["GET", "POST"])
 def student():
     if request.method == "POST":
@@ -46,11 +279,11 @@ def student():
         year = request.form.get("year")
         skills = request.form.get("skills")
         interest = request.form.get("interest")
+        cgpa = request.form.get("cgpa", 0)
 
-        try:
-            cgpa = float(request.form.get("cgpa", 0))
-        except ValueError:
-            cgpa = 0.0
+        # save for interview
+        session["skills"] = skills
+        session["interest"] = interest
 
         ai_result = analyze_student(year, skills, interest, cgpa)
 
@@ -59,6 +292,7 @@ def student():
                 "training.html",
                 name=name,
                 year=year,
+                skills=skills,
                 interest=interest,
                 ai_result=ai_result
             )
@@ -67,166 +301,192 @@ def student():
                 "placement.html",
                 name=name,
                 year=year,
+                skills=skills,
                 interest=interest,
                 ai_result=ai_result
             )
 
     return render_template("student.html")
 
-
-# ---------------- AI CHAT ----------------
+# ================= AI CHAT =================
 @app.route("/ai-chat", methods=["POST"])
 def ai_chat():
     msg = request.form.get("message")
 
     if not msg:
-        return jsonify({"reply": "Please ask a question."})
+        return jsonify({"reply": "Please type a message"})
 
     reply = chat_with_ai(msg)
     return jsonify({"reply": reply})
 
-
-# @app.route("/ai-interview", methods=["GET"])
+# ================= AI INTERVIEW =================
+# @app.route("/ai-interview")
 # def ai_interview():
 #     skills = request.args.get("skills")
 #     interest = request.args.get("interest")
 
-#     question = generate_question(skills, interest)
+#     if not skills or not interest:
+#         return "Skills & Interest missing"
+
+#     # Initialize interview
+#     if "questions" not in session:
+#         session["questions"] = generate_questions(skills, interest)
+#         session["current_q"] = 0
+#         session["score"] = 0
+
+#     q_no = session["current_q"]
+#     question = session["questions"][q_no]
 
 #     return render_template(
 #         "ai_interview.html",
 #         question=question,
-#         skills=skills,
-#         interest=interest
+#         q_no=q_no + 1,
+#         total=len(session["questions"])
 #     )
+
 @app.route("/ai-interview")
 def ai_interview():
-    skills = request.args.get("skills", "")
-    interest = request.args.get("interest", "")
+    skills = request.args.get("skills")
+    interest = request.args.get("interest")
 
-    # First time interview start
-    session["skills"] = skills
-    session["interest"] = interest
-    session["current_q"] = 1
-    session["score"] = 0
-    session["history"] = []
+    # AI prompt
+    prompt = f"""
+    Ask 2 technical interview questions
+    based on skill: {skills}
+    and interest: {interest}
+    """
 
-    question = generate_question(skills, interest)
+    ai_response = ask_ollama(prompt)
 
-    session["current_question"] = question
+    # Questions ko list me convert karo
+    questions = ai_response.strip().split("\n")
 
     return render_template(
         "ai_interview.html",
-        question=question,
-        q_no=1,
-        total=5
+        skills=skills,
+        interest=interest,
+        questions=questions
     )
+@app.route("/prepare-interview")
+def prepare_interview():
+    skills = session.get("skills")
+    interest = session.get("interest")
 
-# @app.route("/ai-interview-submit", methods=["POST"])
-# def ai_interview_submit():
-#     question = request.form.get("question")
+    # 🔥 QUESTIONS GENERATED ONCE
+    questions = generate_questions(skills, interest)
+
+    session["questions"] = questions
+    session["current_q"] = 0
+    session["score"] = 0
+
+    return redirect("/ai-interview")
+
+@app.route("/generate-question")
+def generate_question():
+    questions = session.get("questions", [])
+    q_no = session.get("current_q", 0)
+
+    if q_no < len(questions):
+        return {"question": questions[q_no]}
+    else:
+        return {"question": "Interview Completed"}
+
+# @app.route("/submit-interview", methods=["POST"])
+# def submit_interview():
 #     answer = request.form.get("answer")
 
-#     result = evaluate_answer(question, answer)
+#     q_no = session["current_q"]
+#     question = session["questions"][q_no]
 
-#     return render_template(
-#         "interview_result.html",
-#         result=result
-#     )
+#     questions=session.get("questions")
+#     if not questions:
+#         return redirect("/student")
+#     question=questions[q_no]
+
+
+#     evaluation = evaluate_answer(question, answer)
+
+#     score = 0
+#     if "Score:" in evaluation:
+#         try:
+#             score = int(evaluation.split("Score:")[1].split("/")[0].strip())
+#         except:
+#             score = 0
+
+#     session["score"] += score
+#     session["current_q"] += 1
+
+#     # Interview finished
+#     if session["current_q"] >= 2:
+#         final_score = session["score"]
+#         session.clear()
+#         return render_template(
+#             "interview_result.html",
+#             final_score=final_score,
+#             evaluation=evaluation
+#         )
+
+#     return redirect("/ai-interview")
 
 @app.route("/submit-interview", methods=["POST"])
 def submit_interview():
+    questions = session.get("questions")
+    q_no = session.get("current_q", 0)
+
+    if not questions:
+        return redirect("/student")
+
+    if q_no >= len(questions):
+        return redirect("/interview-result")
+
     answer = request.form.get("answer")
-    question = session.get("current_question")
+    question = questions[q_no]
 
-    # Evaluate using AI
-    evaluation = evaluate_answer(question, answer)
+    session["current_q"] = q_no + 1
 
-    # Simple score extraction (basic)
-    if "Score:" in evaluation:
-        try:
-            score_line = evaluation.split("Score:")[1]
-            score = int(score_line.split("/")[0].strip())
-        except:
-            score = 0
+    return redirect("/ai-interview")
+
+
+
+# ================= TRAINING PATH =================
+@app.route("/training-path", methods=["GET", "POST"])
+def training_path():
+    if request.method == "POST":
+        skills = request.form.get("skills")
+        interest = request.form.get("interest")
     else:
-        score = 0
+        skills = request.args.get("skills")
+        interest = request.args.get("interest")
 
-    session["score"] += score
-    session["history"].append({
-        "question": question,
-        "answer": answer,
-        "evaluation": evaluation
-    })
+    if not skills:
+        skills = "Python"
+    if not interest:
+        interest = "Software Development"
 
-    session["current_q"] += 1
+    ai_result = recommend_training_path(skills, interest)
 
-    # 🔚 If 10 questions done
-    if session["current_q"] > 5:
-        return render_template(
-            "interview_result.html",
-            final_score=session["score"],
-            history=session["history"]
-        )
-
-    # 🔁 Next Question
-    next_question = generate_question(
-        session["skills"],
-        session["interest"]
-    )
-
-    session["current_question"] = next_question
-
-    return render_template(
-        "ai_interview.html",
-        question=next_question,
-        q_no=session["current_q"],
-        total=5
-    )
-
-
-
-
-# ---------------- INDUSTRY TRAINING PATH ----------------
-@app.route("/training-path/<interest>")
-def training_path(interest):
-    modules = recommend_training_path(interest)
     return render_template(
         "training_path.html",
+        skills=skills,
         interest=interest,
-        modules=modules
+        ai_result=ai_result
     )
-import requests
 
-def ask_ollama(prompt):
-    res = requests.post(
-        "http://localhost:11434/api/generate",
-        json={
-            "model": "phi3",
-            "prompt": prompt,
-            "stream": False
-        }
-    )
-    return res.json()["response"]
-
-
+# ================= QUICK INTERVIEW API =================
 @app.route("/start-interview")
 def start_interview():
     reply = ask_ollama(
-        "You are an interviewer. Ask first technical interview question based on programming skills."
+        "Ask one technical interview question for a computer science student."
     )
-    return {"question": reply}
+    return jsonify({"question": reply})
 
-
+# ================= ASK AI (CHAT) =================
 @app.route("/ask-ai", methods=["POST"])
 def ask_ai():
     data = request.json
     reply = ask_ollama(data["message"])
-    return {"reply": reply}
+    return jsonify({"reply": reply})
 
-
-# ---------------- RUN ----------------
+# ================= RUN =================
 if __name__ == "__main__":
     app.run(debug=True)
-
-    

@@ -1,4 +1,13 @@
+<!-- 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Interview</title>
+</head>
+<body>
+
 <h2>AI Mock Interview</h2>
+<link rel="stylesheet" href="{{ url_for('static', filename='ai_interview.css') }}">
 
 <p><b>Question {{ q_no }} / {{ total }}:</b></p>
 <p>{{ question }}</p>
@@ -9,3 +18,48 @@
     <br><br>
     <button type="submit">Submit Answer</button>
 </form>
+
+</body>
+</html> -->
+
+<!-- <h3>Question {{ q_no }} / {{ total }}</h3>
+
+<p><b>{{ question }}</b></p>
+
+<form method="POST" action="/submit-interview">
+    <textarea name="answer" required></textarea>
+    <button type="submit">Submit Answer</button>
+</form> -->
+
+<h2>Question 1 / 2</h2>
+
+<p>
+Here are two technical interview questions based on skills of
+<b>{{ skills }}</b> and interest in <b>{{ interest }}</b>:
+</p>
+
+<ol>
+  {% for q in questions %}
+    {% if q.strip() %}
+      <li>{{ q }}</li>
+    {% endif %}
+  {% endfor %}
+</ol>
+
+<form method="post" action="/submit-interview">
+  <textarea name="answer" rows="4" placeholder="Type your answer here..." required></textarea>
+  <br><br>
+  <button type="submit">Submit Answer</button>
+</form>
+<div id="loading">AI is preparing your interview...</div>
+<div id="question"></div>
+
+</a>
+<script>
+fetch("/generate-question")
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("question").innerText = data.question;
+  });
+</script>

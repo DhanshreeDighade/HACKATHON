@@ -1,51 +1,50 @@
-# from ai_engine import chat_with_ai
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score
 
-# def analyze_student(name, year, skills):
-#     prompt = f"Student {name}, year {year}, skills {skills}. Suggest career."
-#     return chat_with_ai(prompt)
+# ---------- Load Data ----------
+data = pd.read_csv("placement_data.csv")
 
-# def generate_interview_question(skill):
-#     return f"What is {skill}? Explain with example."
+# ---------- Encode TEXT to NUMBERS ----------
+le_skill = LabelEncoder()
+le_interest = LabelEncoder()
+le_year = LabelEncoder()
 
-# def evaluate_interview(answer):
-#     if len(answer) > 30:
-#         return "Good answer. Clear understanding."
-#     else:
-#         return "Answer too short. Add more explanation."
+data["skills"] = le_skill.fit_transform(data["skills"])
+data["interest"] = le_interest.fit_transform(data["interest"])
+data["year"] = le_year.fit_transform(data["year"])
 
-# def recommend_training_path(skills):
-#     return f"Based on {skills}, focus on projects and mock interviews."
+# ---------- Features & Target ----------
+X = data[["year", "skills", "interest", "cgpa"]]
+y = data["placed"]   # 0 or 1
 
+# ---------- Train Model ----------
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+# ---------- Accuracy ----------
+accuracy = accuracy_score(y_test, model.predict(X_test))
+
+
+# ---------- MAIN FUNCTION ----------
 def analyze_student(year, skills, interest, cgpa):
-    result = {}
 
-    if "python" in skills.lower() and cgpa >= 7:
-        result["career"] = "Software Developer"
-    elif "design" in skills.lower():
-        result["career"] = "UI/UX Designer"
-    else:
-        result["career"] = "General IT Role"
+    # Encode input SAME way
+    year_encoded = le_year.transform([year])[0]
+    skills_encoded = le_skill.transform([skills])[0]
+    interest_encoded = le_interest.transform([interest])[0]
 
-    result["suggestion"] = f"Focus more on {interest}"
-    return result
-# -------- TEMP / DUMMY FUNCTIONS (NO AI, NO PAISA) --------
+    input_data = [[year_encoded, skills_encoded, interest_encoded, float(cgpa)]]
 
-def generate_interview_question(skill):
-    return f"What is {skill}? Explain with example."
+    prediction = model.predict(input_data)[0]
 
-def evaluate_interview(answer):
-    return "Good attempt. Needs more clarity."
-
-def recommend_training_path(skill):
-    return f"Practice advanced concepts of {skill}"
-
-# from ollama_ai import ask_ollama
-
-def generate_skill_based_question(skills, interest):
-    prompt = f"""
-    You are an interview panel.
-    Generate ONE technical interview question
-    based on these skills: {skills}
-    and interest area: {interest}.
-    """
-    # return ask_ollama(prompt)
+    return {
+        "placement_prediction": "Placed ✅" if prediction == 1 else "Not Placed ❌",
+        "model_accuracy": round(accuracy * 100, 2)
+    }
